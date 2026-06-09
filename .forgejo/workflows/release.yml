@@ -31,10 +31,10 @@ jobs:
         run: |
           buildah --storage-driver="$STORAGE_DRIVER" \
             bud --isolation="$BUILDAH_ISOLATION" \
-            -t codeberg.org/technocidal/website:latest \
-            -t codeberg.org/technocidal/website:${{ github.sha }} \
+            -t codeberg.org/chaklala/website:latest \
+            -t codeberg.org/chaklala/website:${{ github.sha }} \
             .
           buildah --storage-driver="$STORAGE_DRIVER" \
-            push codeberg.org/technocidal/website:latest
+            push codeberg.org/chaklala/website:latest
           buildah --storage-driver="$STORAGE_DRIVER" \
-            push codeberg.org/technocidal/website:${{ github.sha }}
+            push codeberg.org/chaklala/website:${{ github.sha }}
