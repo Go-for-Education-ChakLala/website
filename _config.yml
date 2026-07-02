@@ -26,8 +26,8 @@ minima:
       icon: facebook
       url: "https://facebook.com/GfEChakLala"
     - title: Datenschutz
-      icon: shield
-      fa_namespace: regular
+      icon: shield-halved
+      fa_namespace: solid
       url: "/datenschutz.html"
 excerpt_separator: <!--more-->
 
