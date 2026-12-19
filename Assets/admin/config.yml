@@ -1,0 +1,68 @@
+backend:
+  name: git-gateway
+  branch: main # Branch to update (optional; defaults to master)
+media_folder: 'Assets/assets/images'
+public_folder: '/assets/images'
+publish_mode: editorial_workflow
+logo_url: https://gfe-chaklala.org/assets/uploads/logo.png
+collections:
+  - name: 'carousels'
+    label: 'Carousels'
+    label_singular: 'Carousel'
+    folder: 'Data/carousels/'
+    create: true
+    slug: '{{name}}'
+    editor:
+      preview: false
+    fields:
+      - label: 'Name'
+        name: 'name'
+        widget: 'string'
+        hint: 'Unique name of the carousel (e.g. home, about)'
+      - label: 'Images'
+        name: 'images'
+        widget: 'list'
+        allow_add: true
+        collapsed: false
+        summary: '{{image}}'
+        fields:
+          - label: 'Image'
+            name: 'image'
+            widget: 'image'
+            choose_url: true
+            media_library:
+              config:
+                multiple: false
+  - name: 'blog'
+    label: 'Blog'
+    folder: 'Content/posts/'
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    editor:
+      preview: false
+    fields:
+      - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'post' }
+      - { label: 'Title', name: 'title', widget: 'string' }
+      - { label: 'Publish Date', name: 'date', widget: 'datetime' }
+      - {
+          label: 'Author',
+          name: 'author',
+          widget: 'relation',
+          collection: 'authors',
+          display_fields: [display_name],
+          search_fields: [display_name],
+          value_field: 'name',
+        }
+      - { label: 'Body', name: 'body', widget: 'markdown' }
+  - name: 'authors'
+    label: 'Authors'
+    folder: 'Data/authors/'
+    create: true
+    editor:
+      preview: false
+    fields:
+      - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'author' }
+      - { label: 'Short Name', name: 'name', widget: 'string' }
+      - { label: 'Display Name', name: 'display_name', widget: 'string' }
+      - { label: 'Position', name: 'position', widget: 'string' }
+      - { label: 'Body', name: 'body', widget: 'markdown' }
