@@ -4,8 +4,9 @@ backend:
   name: github
   repo: Go-for-Education-ChakLala/website
   branch: main
+  # Personal access tokens are disabled.
   base_url: https://gfe-chaklala.org/oauth
-  auth_methods: [oauth, token]
+  auth_methods: [oauth]
   auth_scope: public_repo
   commit_messages:
     create: 'Create post "{{slug}}"'
