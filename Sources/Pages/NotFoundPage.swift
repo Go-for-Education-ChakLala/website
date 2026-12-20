@@ -1,7 +1,7 @@
 import Ignite
 
 struct NotFoundPage: ErrorPage {
-    var title = "404"
+    var title = ""
     var description = "Page not found"
 
     var body: some HTML {

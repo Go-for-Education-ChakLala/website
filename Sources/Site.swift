@@ -32,8 +32,15 @@ struct Chaklala {
         }
 
         let sourceDirectory = try ContentCompiler.prepare(projectRoot: projectRoot)
+        let posts = try PostMetadata.loadAll(
+            from: sourceDirectory.appending(path: "Content/posts")
+        )
         let buildDirectory = projectRoot.appending(path: "Build")
-        var site = ChaklalaSite(authors: authors, homeCarousel: homeCarousel)
+        var site = ChaklalaSite(
+            authors: authors,
+            homeCarousel: homeCarousel,
+            posts: posts
+        )
 
         try await site.publish(
             sourceDirectory: sourceDirectory,
@@ -51,6 +58,7 @@ struct Chaklala {
 struct ChaklalaSite: Site {
     let authors: [Author]
     let homeCarousel: Carousel
+    let posts: [PostMetadata]
 
     var name = SiteConstants.name
     var author = SiteConstants.author
@@ -68,7 +76,7 @@ struct ChaklalaSite: Site {
     var feedConfiguration: FeedConfiguration? {
         FeedConfiguration(
             mode: .full,
-            contentCount: 20,
+            contentCount: Int.max,
             path: "/feed.xml",
             image: nil,
             contentTypes: nil,
@@ -85,7 +93,9 @@ struct ChaklalaSite: Site {
         HomePage(carousel: homeCarousel)
     }
 
-    var layout = MainLayout()
+    var layout: MainLayout {
+        MainLayout(posts: posts)
+    }
     var errorPage = NotFoundPage()
 
     var staticPages: [any StaticPage] {

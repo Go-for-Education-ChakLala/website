@@ -19,52 +19,70 @@ enum GalleryRenderer {
                 continue
             }
             let folder = String(result[folderRange])
-            let gallery = try render(folder: folder, projectRoot: projectRoot)
+            let gallery = render(folder: folder, projectRoot: projectRoot)
             result.replaceSubrange(matchRange, with: gallery)
         }
 
         return result
     }
 
-    private static func render(folder: String, projectRoot: URL) throws -> String {
+    private static func render(folder: String, projectRoot: URL) -> String {
+        let fileManager = FileManager.default
         let relativeFolder = folder.hasPrefix("/") ? String(folder.dropFirst()) : folder
         let directory = projectRoot
             .appending(path: "Assets")
             .appending(path: relativeFolder)
 
+        var files: [URL] = []
         var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: directory.path, isDirectory: &isDirectory),
-              isDirectory.boolValue
-        else {
-            throw ContentBuildError.missingGallery(folder)
+        if fileManager.fileExists(atPath: directory.path, isDirectory: &isDirectory),
+           isDirectory.boolValue,
+           let enumerator = fileManager.enumerator(
+               at: directory,
+               includingPropertiesForKeys: nil
+           ) {
+            for case let file as URL in enumerator {
+                var fileIsDirectory: ObjCBool = false
+                guard fileManager.fileExists(atPath: file.path, isDirectory: &fileIsDirectory),
+                      !fileIsDirectory.boolValue,
+                      ["jpg", "jpeg"].contains(file.pathExtension.lowercased())
+                else {
+                    continue
+                }
+                files.append(file)
+            }
+        } else {
+            // Jekyll rendered an empty gallery for a missing folder.
+            FileHandle.standardError.write(
+                Data("Warning: gallery directory does not exist: \(folder)\n".utf8)
+            )
         }
-
-        let files = try FileManager.default.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: nil
-        )
-        .filter { file in
-            ["jpg", "jpeg"].contains(file.pathExtension.lowercased())
-        }
-        .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
         let basePath = folder.hasSuffix("/") ? folder : folder + "/"
-        let items = files.map { file -> String in
-            let filename = file.lastPathComponent
-            let title = file.deletingPathExtension().lastPathComponent
-            let encodedFilename = filename.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
-                ?? filename
-            let href = basePath + encodedFilename
-            let thumbnail = "https://images.weserv.nl/?url=gfe-chaklala.org\(href)&w=400&h=400&output=jpg&q=50&t=square"
+        let items = files
+            .sorted { relativePath(for: $0, in: directory) < relativePath(for: $1, in: directory) }
+            .map { file -> String in
+                let title = file.deletingPathExtension().lastPathComponent
+                let relativePath = relativePath(for: file, in: directory)
+                let encodedPath = relativePath
+                    .split(separator: "/", omittingEmptySubsequences: false)
+                    .map { component in
+                        let component = String(component)
+                        return component.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+                            ?? component
+                    }
+                    .joined(separator: "/")
+                let href = basePath + encodedPath
+                let thumbnail = "https://images.weserv.nl/?url=gfe-chaklala.org\(href)&w=400&h=400&output=jpg&q=50&t=square"
 
-            return """
-            <li>
-              <a href="\(href.htmlEscaped)" title="\(title.htmlEscaped)">
-                <img src="\(thumbnail.htmlEscaped)" alt="\(title.htmlEscaped)" title="\(title.htmlEscaped)" />
-              </a>
-            </li>
-            """
-        }.joined(separator: "\n")
+                return """
+                <li>
+                  <a href="\(href.htmlEscaped)" title="\(title.htmlEscaped)">
+                    <img src="\(thumbnail.htmlEscaped)" alt="\(title.htmlEscaped)" title="\(title.htmlEscaped)" />
+                  </a>
+                </li>
+                """
+            }.joined(separator: "\n")
 
         return """
         <style>
@@ -78,5 +96,14 @@ enum GalleryRenderer {
         \(items)
         </ul>
         """
+    }
+
+    private static func relativePath(for file: URL, in directory: URL) -> String {
+        let directoryPath = directory.standardizedFileURL.path
+        let prefix = directoryPath.hasSuffix("/") ? directoryPath : directoryPath + "/"
+        let filePath = file.standardizedFileURL.path
+        return filePath.hasPrefix(prefix)
+            ? String(filePath.dropFirst(prefix.count))
+            : file.lastPathComponent
     }
 }

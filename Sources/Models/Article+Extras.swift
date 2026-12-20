@@ -2,20 +2,14 @@ import Foundation
 import Ignite
 
 extension Article {
-    /// The rendered content before Jekyll's excerpt separator. Falling back to
-    /// the first paragraph also supports posts that predate the separator.
+    /// The rendered content before Jekyll's excerpt separator. Jekyll uses the
+    /// entire rendered post when no separator is present.
     var excerptHTML: String {
         if let separator = text.range(of: "<!--more-->") {
             return text[..<separator.lowerBound]
                 .trimmingCharacters(in: .whitespacesAndNewlines)
         }
-
-        guard let start = text.range(of: "<p>"),
-              let end = text.range(of: "</p>", range: start.upperBound..<text.endIndex)
-        else {
-            return "<p>\(description.htmlEscaped)</p>"
-        }
-        return String(text[start.lowerBound..<end.upperBound])
+        return text
     }
 
     var formattedDate: String {

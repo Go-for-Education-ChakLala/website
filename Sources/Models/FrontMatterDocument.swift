@@ -58,6 +58,9 @@ struct FrontMatterDocument {
         }
     }
 
+    /// Serializes for Ignite's flat staging parser, not for a full YAML parser.
+    /// Quotes must remain removed because Ignite treats them as literal characters.
+    /// The authored source file is never rewritten.
     func serialized() -> String {
         let frontMatter = fields.map { "\($0.key): \($0.value)" }.joined(separator: "\n")
         return "---\n\(frontMatter)\n---\n\n\(body)\n"

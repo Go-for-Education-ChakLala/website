@@ -1,9 +1,11 @@
 import Ignite
 
 struct MainLayout: Layout {
+    let posts: [PostMetadata]
+
     var body: some Document {
         Head {
-            SiteHead()
+            SiteHead(posts: posts)
         }
         .standardHeadersDisabled()
 

@@ -54,6 +54,9 @@ enum ContentCompiler {
             document.body = document.body
                 .replacingOccurrences(of: "src=\"//", with: "src=\"https://")
                 .replacingOccurrences(of: "href=\"//", with: "href=\"https://")
+                .replacingOccurrences(of: "src='//", with: "src='https://")
+                .replacingOccurrences(of: "href='//", with: "href='https://")
+                .replacingOccurrences(of: "](//", with: "](https://")
 
             try Data(document.serialized().utf8).write(
                 to: postsDirectory.appending(path: file.lastPathComponent)

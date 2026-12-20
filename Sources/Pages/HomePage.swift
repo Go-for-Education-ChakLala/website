@@ -6,13 +6,31 @@ struct HomePage: StaticPage {
     var title = "Home"
     var path = "/"
 
+    @Environment(\.articles) private var articles
+
+    private var postList: String {
+        let items = articles.all.map { article in
+            """
+            <li>
+              <span class="post-meta">\(article.formattedDate)</span>
+              <h3>
+                <a class="post-link" href="\(article.path.htmlEscaped)">
+                  \(article.title.htmlEscaped)
+                </a>
+              </h3>
+            </li>
+            """
+        }.joined(separator: "\n")
+        return "<ul class=\"post-list\">\(items)</ul>"
+    }
+
     var body: some HTML {
         Group("""
         <div class="home">
           <h1 class="page-heading">Home</h1>
           \(CarouselRenderer.render(carousel))
 
-          <h2>Was ist GfE-Chaklala?</h2>
+          <h2 id="was-ist-gfe-chaklala">Was ist GfE-Chaklala?</h2>
           <p>GfE-Chaklala ist eine Organisation mit drei Zielen:</p>
           <ol>
             <li>Förderung und Unterstützung der Christian Cambridge School in Chaklala</li>
@@ -20,7 +38,7 @@ struct HomePage: StaticPage {
             <li>Schulung von örtlichen Pastoren verschiedener christlicher Denominationen</li>
           </ol>
 
-          <h2>Wo arbeiten wir?</h2>
+          <h2 id="wo-arbeiten-wir">Wo arbeiten wir?</h2>
           <p>Christliche Kirchen mit denen wir Kontakt haben sind in <strong>Chaklala, Barakao, Rawat</strong> sowie auf den Dörfern in der Nähe von <strong>Toba Tek Singh.</strong> Dort bieten wir Weiterbildung für Pastoren an.</p>
 
           <div class="grid-card">
@@ -88,8 +106,8 @@ struct HomePage: StaticPage {
               <p>Dr. Claire Ebeling arbeitet mit Frauen in einem Dorf in der Nähe von <strong>Toba Tek Singh</strong> im <strong>Punjab.</strong></p>
             </div>
           </div>
-
-          <h2>Wie kann ich helfen?</h2>
+          <p><br /></p>
+          <h2 id="wie-kann-ich-helfen">Wie kann ich helfen?</h2>
           <div class="grid-card">
             <div class="card">
               <img class="card-image" src="/assets/images/kontakt.png" alt="Kontakt" />
@@ -101,16 +119,16 @@ struct HomePage: StaticPage {
               <h3>Spenden</h3>
               <p>
                 GFE-ChakLala (Go for Education ChakLala)<br><br>
-                Raiffeisenbank Neukirch-Romanshorn<br>
+                Raiffeisenbank Neukirch-Romanshorn
                 IBAN: CH38 8080 8004 8798 7299 5<br><br>
                 oder:<br>
-                Volksbank Mittelhessen e.G.<br>
+                Volksbank Mittelhessen e.G.
                 IBAN: DE87513900000028717105<br><br>
                 Vermerk: GfE
               </p>
             </div>
           </div>
-        </div>
+          <p><br /></p>
 
         <script>
           if (window.netlifyIdentity) {
@@ -123,6 +141,8 @@ struct HomePage: StaticPage {
             });
           }
         </script>
+        \(postList)
+        </div>
         """)
     }
 }
