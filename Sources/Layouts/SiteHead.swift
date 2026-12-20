@@ -95,7 +95,6 @@ struct SiteHead: HeadElement {
         <link rel="stylesheet" href="/assets/css/styles.css">
         <link rel="stylesheet" href="/assets/css/carousel.css">
         <link id="fa-stylesheet" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.0.0/css/all.min.css">
-        <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
         <script src="/assets/js/lightbox.js"></script>
         <script src="https://cdn.telemetrydeck.com/websdk/telemetrydeck.min.js" data-app-id="23F292B7-54B4-4B4B-AA74-975728DE3D8D"></script>
         <script src="https://unpkg.com/maplibre-gl@5.0.1/dist/maplibre-gl.js"></script>
