@@ -13,10 +13,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install buildah
+      - name: Install build dependencies
         run: |
           apt-get update
-          apt-get install -y buildah
+          apt-get install -y \
+            buildah \
+            binutils \
+            binutils-gold \
+            ca-certificates \
+            curl \
+            git \
+            gnupg2 \
+            libarchive-tools \
+            libc6-dev \
+            libcurl4-openssl-dev \
+            libedit2 \
+            libgcc-15-dev \
+            libncurses5-dev \
+            libpython3-dev \
+            libsqlite3-0 \
+            libstdc++-15-dev \
+            libxml2-dev \
+            libz3-dev \
+            pkg-config \
+            tzdata \
+            zlib1g-dev
+          rm -rf /var/lib/apt/lists/*
+
+      - name: Install Swift 6.4.4
+        run: |
+          set -euo pipefail
+          base="https://download.swift.org/swift-6.4.4-release/ubuntu2604/swift-6.4.4-RELEASE"
+          archive="swift-6.4.4-RELEASE-ubuntu26.04.tar.gz"
+          curl -fsSL "$base/$archive" -o /tmp/swift.tar.gz
+          curl -fsSL "$base/$archive.sig" -o /tmp/swift.tar.gz.sig
+          export GNUPGHOME="$(mktemp -d)"
+          curl -fSsL --compressed https://swift.org/keys/all-keys.asc | gpg --import -
+          gpg --batch --verify /tmp/swift.tar.gz.sig /tmp/swift.tar.gz
+          mkdir -p /opt/swift
+          tar -xzf /tmp/swift.tar.gz -C /opt/swift --strip-components=1
+          rm -rf "$GNUPGHOME" /tmp/swift.tar.gz /tmp/swift.tar.gz.sig
+          echo "/opt/swift/usr/bin" >> "$GITHUB_PATH"
+          /opt/swift/usr/bin/swift --version
 
       - name: Log in to Codeberg container registry
         run: |
@@ -24,13 +62,19 @@ jobs:
             --username technocidal \
             --password-stdin
 
+      - name: Build site with Ignite
+        run: |
+          swift run Chaklala
+          rm -rf .build
+
       - name: Build and push OCI image
         env:
-          STORAGE_DRIVER: overlay
+          STORAGE_DRIVER: vfs
           BUILDAH_ISOLATION: chroot
         run: |
           buildah --storage-driver="$STORAGE_DRIVER" \
             bud --isolation="$BUILDAH_ISOLATION" \
+            -f Dockerfile.caddy \
             -t codeberg.org/chaklala/website:latest \
             -t codeberg.org/chaklala/website:${{ github.sha }} \
             .
