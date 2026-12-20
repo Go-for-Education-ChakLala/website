@@ -26,7 +26,7 @@ jobs:
 
       - name: Build and push OCI image
         env:
-          STORAGE_DRIVER: vfs
+          STORAGE_DRIVER: overlay
           BUILDAH_ISOLATION: chroot
         run: |
           buildah --storage-driver="$STORAGE_DRIVER" \
