@@ -4,7 +4,7 @@ backend:
   name: github
   repo: Go-for-Education-ChakLala/website
   branch: main
-  base_url: https://technocidal.com/oauth
+  base_url: https://gfe-chaklala.org/oauth
   auth_methods: [oauth, token]
   auth_scope: public_repo
   commit_messages:

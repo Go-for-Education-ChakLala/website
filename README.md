@@ -43,7 +43,7 @@ Post URLs retain the original Jekyll format, `/YYYY/MM/DD/slug.html`, derived fr
 
 ## Content management
 
-[Sveltia CMS](https://sveltiacms.app/) is available at `/admin/` after deployment. It edits posts, authors, and carousels directly on GitHub's `main` branch. Authentication uses the existing private OAuth service at `https://technocidal.com/oauth`, shared with the Technocidal website; no additional auth container is required. The GitHub App must also be installed on `Go-for-Education-ChakLala/website`.
+[Sveltia CMS](https://sveltiacms.app/) is available at `/admin/` after deployment. It edits posts, authors, and carousels directly on GitHub's `main` branch. Authentication uses the organisation's GitHub App through the existing shared auth container at `https://gfe-chaklala.org/oauth`; no additional auth container is required. The service reads dynamic per-site app configurations injected with `op inject`, while the Technocidal website keeps its own app and domain. The organisation app is installed on `Go-for-Education-ChakLala/website`.
 
 Post permalinks are written to the `path` front-matter field as `/YYYY/MM/DD/slug.html`. Existing posts without that field keep their derived permalink. Body fields open in raw mode first so gallery includes and raw video HTML are not rewritten unintentionally.
 
