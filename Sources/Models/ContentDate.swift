@@ -16,6 +16,21 @@ enum ContentDate {
             return date
         }
 
+        // Darwin needs the explicit colon option for offsets such as +01:00.
+        iso8601.formatOptions = [
+            .withInternetDateTime,
+            .withFractionalSeconds,
+            .withColonSeparatorInTimeZone
+        ]
+        if let date = iso8601.date(from: value) {
+            return date
+        }
+
+        iso8601.formatOptions = [.withInternetDateTime, .withColonSeparatorInTimeZone]
+        if let date = iso8601.date(from: value) {
+            return date
+        }
+
         for format in ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd"] {
             let formatter = makeFormatter(format: format)
             if let date = formatter.date(from: value) {

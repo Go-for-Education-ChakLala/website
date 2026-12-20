@@ -55,7 +55,7 @@ struct SiteHead: HeadElement {
                 "mainEntityOfPage": ["@type": "WebPage", "@id": page.url.absoluteString],
                 "url": page.url.absoluteString
             ]
-            if let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]),
+            if let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]),
                let json = String(data: data, encoding: .utf8) {
                 let safeJSON = json
                     .replacingOccurrences(of: "&", with: "\\u0026")

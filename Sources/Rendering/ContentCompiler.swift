@@ -32,8 +32,12 @@ enum ContentCompiler {
         for file in files {
             let source = try String(contentsOf: file, encoding: .utf8)
             var document = try FrontMatterDocument(parsing: source, path: file.path)
+            var dateValue = document["date"]
+            if dateValue == nil || dateValue?.isEmpty == true {
+                dateValue = filenameParts(for: file)?.date
+            }
             guard document["title"]?.isEmpty == false,
-                  let dateValue = document["date"]
+                  let dateValue
             else {
                 throw ContentBuildError.missingMetadata(file.path)
             }
@@ -93,22 +97,36 @@ enum ContentCompiler {
 
     private static func legacyPath(for file: URL, published: Date) -> String {
         let filename = file.deletingPathExtension().lastPathComponent
+        let slug = filenameParts(for: file)?.slug ?? filename
+        return "/\(ContentDate.pathString(from: published))/\(slug).html"
+    }
+
+    private struct FilenameParts {
+        let date: String
+        let slug: String
+    }
+
+    private static func filenameParts(for file: URL) -> FilenameParts? {
+        let filename = file.deletingPathExtension().lastPathComponent
         let components = filename.split(
             separator: "-",
             maxSplits: 3,
             omittingEmptySubsequences: false
         )
-        let slug: String
-
-        if components.count == 4,
-           components[0].count == 4,
-           components[1].count == 2,
-           components[2].count == 2 {
-            slug = String(components[3])
-        } else {
-            slug = filename
+        guard components.count == 4,
+              components[0].count == 4,
+              components[1].count == 2,
+              components[2].count == 2,
+              Int(components[0]) != nil,
+              Int(components[1]) != nil,
+              Int(components[2]) != nil
+        else {
+            return nil
         }
 
-        return "/\(ContentDate.pathString(from: published))/\(slug).html"
+        return FilenameParts(
+            date: "\(components[0])-\(components[1])-\(components[2])",
+            slug: String(components[3])
+        )
     }
 }
