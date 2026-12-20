@@ -41,11 +41,15 @@ Then open <http://localhost:8000>. Use `ignite run --port 4000` to choose anothe
 
 Post URLs retain the original Jekyll format, `/YYYY/MM/DD/slug.html`, derived from each post's front-matter date and filename. An explicit `path` front-matter value can override that default. ISO 8601 dates, excerpts, galleries, authors, and the existing Atom entry IDs are preserved during publishing.
 
-The Decap CMS configuration in `Assets/admin/config.yml` points at the new content directories, so new posts do not need a manually maintained permalink.
+## Content management
+
+[Sveltia CMS](https://sveltiacms.app/) is available at `/admin/` after deployment. It edits posts, authors, and carousels directly on GitHub's `main` branch. Authentication uses the existing private OAuth service at `https://technocidal.com/oauth`, shared with the Technocidal website; no additional auth container is required. The GitHub App must also be installed on `Go-for-Education-ChakLala/website`.
+
+Post permalinks are written to the `path` front-matter field as `/YYYY/MM/DD/slug.html`. Existing posts without that field keep their derived permalink. Body fields open in raw mode first so gallery includes and raw video HTML are not rewritten unintentionally.
 
 ## Styling and browser behavior
 
-`Assets/assets/css/style.css` contains the vendored, compiled Minima theme. `styles.css`, `carousel.css`, and `lightbox.css` contain the site-specific presentation. JavaScript for the lightbox, maps, carousel, Netlify identity, and TelemetryDeck remains in the generated pages or under `Assets/assets/js/`.
+`Assets/assets/css/style.css` contains the vendored, compiled Minima theme. `styles.css`, `carousel.css`, and `lightbox.css` contain the site-specific presentation. JavaScript for the lightbox, maps, carousel, and TelemetryDeck remains in the generated pages or under `Assets/assets/js/`.
 
 ## Docker deployment
 

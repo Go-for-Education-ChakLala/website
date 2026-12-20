@@ -1,68 +1,122 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+
 backend:
-  name: git-gateway
-  branch: main # Branch to update (optional; defaults to master)
-media_folder: 'Assets/assets/images'
-public_folder: '/assets/images'
-publish_mode: editorial_workflow
-logo_url: https://gfe-chaklala.org/assets/uploads/logo.png
+  name: github
+  repo: Go-for-Education-ChakLala/website
+  branch: main
+  base_url: https://technocidal.com/oauth
+  auth_methods: [oauth, token]
+  auth_scope: public_repo
+  commit_messages:
+    create: 'Create post "{{slug}}"'
+    update: 'Update post "{{slug}}"'
+    delete: 'Delete post "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+    updateMedia: 'Update "{{path}}"'
+    deleteMedia: 'Delete "{{path}}"'
+
+publish_mode: simple
+site_url: https://gfe-chaklala.org
+display_url: https://gfe-chaklala.org
+logo_url: /assets/uploads/logo.png
+
+media_folder: /Assets/assets/images
+public_folder: /assets/images
+
+output:
+  omit_empty_optional_fields: true
+
 collections:
-  - name: 'carousels'
-    label: 'Carousels'
-    label_singular: 'Carousel'
-    folder: 'Data/carousels/'
+  - name: carousels
+    label: Carousels
+    label_singular: Carousel
+    folder: /Data/carousels
     create: true
+    delete: true
     slug: '{{name}}'
-    editor:
-      preview: false
+    summary: '{{name}}'
     fields:
-      - label: 'Name'
-        name: 'name'
-        widget: 'string'
+      - label: Name
+        name: name
+        widget: string
         hint: 'Unique name of the carousel (e.g. home, about)'
-      - label: 'Images'
-        name: 'images'
-        widget: 'list'
+      - label: Images
+        name: images
+        widget: list
         allow_add: true
         collapsed: false
         summary: '{{image}}'
         fields:
-          - label: 'Image'
-            name: 'image'
-            widget: 'image'
+          - label: Image
+            name: image
+            widget: image
             choose_url: true
             media_library:
               config:
                 multiple: false
-  - name: 'blog'
-    label: 'Blog'
-    folder: 'Content/posts/'
+
+  - name: blog
+    label: Blog
+    label_singular: Post
+    folder: /Content/posts
     create: true
+    delete: true
     slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
-    editor:
-      preview: false
+    summary: '{{title}} — {{date}}'
+    preview_path: '/{{year}}/{{month}}/{{day}}/{{slug}}.html'
+    preview_path_date_field: date
+    permalink_field: path
+    aliases_field: false
     fields:
-      - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'post' }
-      - { label: 'Title', name: 'title', widget: 'string' }
-      - { label: 'Publish Date', name: 'date', widget: 'datetime' }
-      - {
-          label: 'Author',
-          name: 'author',
-          widget: 'relation',
-          collection: 'authors',
-          display_fields: [display_name],
-          search_fields: [display_name],
-          value_field: 'name',
-        }
-      - { label: 'Body', name: 'body', widget: 'markdown' }
-  - name: 'authors'
-    label: 'Authors'
-    folder: 'Data/authors/'
+      - label: Layout
+        name: layout
+        widget: hidden
+        default: post
+      - label: Title
+        name: title
+        widget: string
+      - label: Publish Date
+        name: date
+        widget: datetime
+        default: '{{now}}'
+        input_timezone: Europe/Zurich
+        output_utc: true
+      - label: Author
+        name: author
+        widget: relation
+        collection: authors
+        display_fields: [display_name]
+        search_fields: [display_name]
+        value_field: name
+      - label: Body
+        name: body
+        widget: markdown
+        modes: [raw, rich_text]
+
+  - name: authors
+    label: Authors
+    label_singular: Author
+    folder: /Data/authors
     create: true
-    editor:
-      preview: false
+    delete: true
+    summary: '{{display_name}}'
     fields:
-      - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'author' }
-      - { label: 'Short Name', name: 'name', widget: 'string' }
-      - { label: 'Display Name', name: 'display_name', widget: 'string' }
-      - { label: 'Position', name: 'position', widget: 'string' }
-      - { label: 'Body', name: 'body', widget: 'markdown' }
+      - label: Layout
+        name: layout
+        widget: hidden
+        default: author
+      - label: Short Name
+        name: name
+        widget: string
+      - label: Display Name
+        name: display_name
+        widget: string
+      - label: Position
+        name: position
+        widget: string
+        required: false
+      - label: Body
+        name: body
+        widget: markdown
+        modes: [raw, rich_text]
+        required: false
