@@ -74,6 +74,7 @@ jobs:
         run: |
           buildah --storage-driver="$STORAGE_DRIVER" \
             bud --isolation="$BUILDAH_ISOLATION" \
+            --ignorefile .dockerignore.caddy \
             -f Dockerfile.caddy \
             -t codeberg.org/chaklala/website:latest \
             -t codeberg.org/chaklala/website:${{ github.sha }} \
