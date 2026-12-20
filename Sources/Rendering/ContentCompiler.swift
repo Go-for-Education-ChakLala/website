@@ -28,6 +28,7 @@ enum ContentCompiler {
         .filter { $0.pathExtension == "md" }
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
 
+        let buildDate = Date.now
         for file in files {
             let source = try String(contentsOf: file, encoding: .utf8)
             var document = try FrontMatterDocument(parsing: source, path: file.path)
@@ -38,6 +39,14 @@ enum ContentCompiler {
             }
 
             let published = try ContentDate.parse(dateValue)
+            guard published <= buildDate else {
+                // Jekyll's default `future: false` behavior: scheduled posts
+                // remain unpublished until a build at or after their date.
+                FileHandle.standardError.write(
+                    Data("Warning: skipping future-dated post \(file.lastPathComponent)\n".utf8)
+                )
+                continue
+            }
             let updated = try document["lastModified"].map(ContentDate.parse) ?? published
             let path = document["path"] ?? legacyPath(for: file, published: published)
 
@@ -57,6 +66,7 @@ enum ContentCompiler {
                 .replacingOccurrences(of: "src='//", with: "src='https://")
                 .replacingOccurrences(of: "href='//", with: "href='https://")
                 .replacingOccurrences(of: "](//", with: "](https://")
+                .replacingOccurrences(of: "]: //", with: "]: https://")
 
             try Data(document.serialized().utf8).write(
                 to: postsDirectory.appending(path: file.lastPathComponent)

@@ -25,6 +25,7 @@ struct SiteHead: HeadElement {
             ? site.url.appending(path: "404.html")
             : page.url
         let url = pageURL.absoluteString.htmlEscaped
+        let metadataTitle = page.title.isEmpty ? site.name : page.title
         let metaAuthor = currentPost?.author ?? author
         let post = currentPost
         let ogType = post == nil ? "website" : "article"
@@ -77,13 +78,14 @@ struct SiteHead: HeadElement {
         <meta name="generator" content="Ignite 0.7.2">
         <meta name="author" content="\(metaAuthor.htmlEscaped)">
         \(description)
-        <meta property="og:title" content="\(page.title.htmlEscaped)">
+        <meta property="og:title" content="\(metadataTitle.htmlEscaped)">
+        <meta property="og:locale" content="en_US">
         <meta property="og:site_name" content="\(site.name.htmlEscaped)">
         <meta property="og:url" content="\(url)">
         <meta property="og:type" content="\(ogType)">
         \(articleMetadata)
         <meta name="twitter:card" content="summary">
-        <meta name="twitter:title" content="\(page.title.htmlEscaped)">
+        <meta name="twitter:title" content="\(metadataTitle.htmlEscaped)">
         \(jsonLD)
         <link rel="canonical" href="\(url)">
         <link rel="icon" href="/favicon.ico">

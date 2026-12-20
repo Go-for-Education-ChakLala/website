@@ -2,7 +2,7 @@ import Ignite
 
 struct NotFoundPage: ErrorPage {
     var title = ""
-    var description = "Page not found"
+    var description = ""
 
     var body: some HTML {
         Group("""

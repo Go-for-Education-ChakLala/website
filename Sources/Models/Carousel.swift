@@ -25,7 +25,7 @@ struct Carousel: Sendable {
                 }
             }
 
-            guard !name.isEmpty, !images.isEmpty else {
+            guard !name.isEmpty else {
                 throw ContentBuildError.invalidFrontMatter(file.path)
             }
             return Carousel(name: name, images: images)
