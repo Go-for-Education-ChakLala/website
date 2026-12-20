@@ -54,4 +54,4 @@ docker build -t chaklala-website .
 docker run --rm -p 8080:80 chaklala-website
 ```
 
-The multi-stage Docker build compiles the site with Swift, then serves `Build/` using Caddy. The Forgejo workflow in `.forgejo/workflows/release.yml` publishes `codeberg.org/chaklala/website:latest` and a commit-specific image when `main` changes.
+The multi-stage `Dockerfile` compiles the site with Swift, then serves `Build/` using Caddy. The Forgejo workflow in `.forgejo/workflows/release.yml` installs the signature-verified Swift 6.4.4 toolchain directly on the runner, publishes with Ignite, and uses `Dockerfile.caddy` to package only the generated site. This avoids pulling the much larger Swift compiler base image into the hosted runner. The workflow publishes `codeberg.org/chaklala/website:latest` and a commit-specific image when `main` changes.
